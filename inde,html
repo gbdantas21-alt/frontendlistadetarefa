@@ -1,0 +1,938 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Minhas Tarefas</title>
+  <meta name="description" content="Organize suas tarefas de forma simples e prática.">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f4f6fb;
+      color: #202536;
+      min-height: 100vh;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      padding: 35px 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      gap: 15px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: #5b55e7;
+      color: white;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .logo h1 {
+      font-size: 23px;
+    }
+
+    .logo p {
+      color: #82899b;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .connection {
+      font-size: 12px;
+      color: #777f90;
+      background: white;
+      border: 1px solid #e7e9f0;
+      padding: 10px 13px;
+      border-radius: 30px;
+      white-space: nowrap;
+    }
+
+    .connection span {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e0a12b;
+      margin-right: 6px;
+    }
+
+    .connection.online span {
+      background: #20b879;
+    }
+
+    .connection.offline span {
+      background: #e34d59;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h2 {
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      color: #858b9b;
+      font-size: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 25px;
+    }
+
+    .stat {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      border: 1px solid #e9ebf2;
+    }
+
+    .stat p {
+      color: #858b9b;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .stat strong {
+      font-size: 27px;
+    }
+
+    .form-card {
+      background: white;
+      padding: 23px;
+      border-radius: 17px;
+      border: 1px solid #e9ebf2;
+      margin-bottom: 25px;
+    }
+
+    .form-card h3 {
+      font-size: 17px;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #e1e4ed;
+      border-radius: 10px;
+      outline: none;
+      font-size: 14px;
+      background: #fbfcff;
+      color: #202536;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: #6962ed;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 75px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: #5b55e7;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+
+    .primary-btn:hover {
+      background: #4942d0;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 17px;
+      gap: 10px;
+    }
+
+    .list-header h3 {
+      font-size: 19px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      border: 1px solid #e1e4ed;
+      background: white;
+      color: #777f90;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .filter-btn.active {
+      background: #5b55e7;
+      border-color: #5b55e7;
+      color: white;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task {
+      background: white;
+      border: 1px solid #e9ebf2;
+      padding: 18px;
+      border-radius: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+    }
+
+    .task-check {
+      width: 20px;
+      height: 20px;
+      accent-color: #5b55e7;
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-weight: bold;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .task-description {
+      color: #858b9b;
+      font-size: 13px;
+      margin-top: 6px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .task.completed .task-title {
+      text-decoration: line-through;
+      color: #9da2af;
+    }
+
+    .task.completed .task-description {
+      color: #b1b5bf;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      background: #f2f3f9;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .action-btn:hover {
+      background: #e7e8f3;
+    }
+
+    .delete-btn:hover {
+      background: #ffe6e8;
+    }
+
+    .empty {
+      background: white;
+      border: 1px dashed #d9dce7;
+      border-radius: 15px;
+      text-align: center;
+      padding: 40px 15px;
+      color: #858b9b;
+      font-size: 14px;
+    }
+
+    .empty-icon {
+      font-size: 35px;
+      margin-bottom: 12px;
+    }
+
+    .message {
+      padding: 13px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .message.error {
+      display: block;
+      background: #fff0f0;
+      color: #bd3030;
+    }
+
+    .message.success {
+      display: block;
+      background: #eafaf2;
+      color: #168653;
+    }
+
+    footer {
+      text-align: center;
+      color: #a0a5b2;
+      font-size: 12px;
+      margin-top: 35px;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 23px 14px;
+      }
+
+      header {
+        align-items: flex-start;
+      }
+
+      .logo h1 {
+        font-size: 19px;
+      }
+
+      .connection {
+        font-size: 10px;
+        padding: 9px;
+      }
+
+      .welcome h2 {
+        font-size: 23px;
+      }
+
+      .stats {
+        gap: 8px;
+      }
+
+      .stat {
+        padding: 13px 10px;
+      }
+
+      .stat p {
+        font-size: 11px;
+      }
+
+      .stat strong {
+        font-size: 23px;
+      }
+
+      .form-card {
+        padding: 17px;
+      }
+
+      .list-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .task {
+        padding: 14px 11px;
+        gap: 9px;
+      }
+
+      .task-actions {
+        flex-direction: column;
+      }
+
+      .action-btn {
+        padding: 7px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+
+    <header>
+      <div class="logo">
+        <div class="logo-icon">✓</div>
+        <div>
+          <h1>Minhas Tarefas</h1>
+          <p>Organize seu dia com facilidade</p>
+        </div>
+      </div>
+
+      <div class="connection" id="connection">
+        <span></span>
+        Verificando...
+      </div>
+    </header>
+
+    <section class="welcome">
+      <h2>Olá! 👋</h2>
+      <p>Vamos organizar suas tarefas de hoje?</p>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <p>Total de tarefas</p>
+        <strong id="totalCount">0</strong>
+      </div>
+
+      <div class="stat">
+        <p>Pendentes</p>
+        <strong id="pendingCount">0</strong>
+      </div>
+
+      <div class="stat">
+        <p>Concluídas</p>
+        <strong id="completedCount">0</strong>
+      </div>
+    </section>
+
+    <div id="message" class="message"></div>
+
+    <section class="form-card">
+      <h3 id="formTitle">＋ Adicionar nova tarefa</h3>
+
+      <form id="taskForm">
+
+        <div class="field">
+          <label for="title">Nome da tarefa *</label>
+          <input
+            type="text"
+            id="title"
+            placeholder="Ex: Estudar programação"
+            maxlength="255"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="description">Descrição</label>
+          <textarea
+            id="description"
+            placeholder="Adicione detalhes sobre a tarefa..."
+          ></textarea>
+        </div>
+
+        <button type="submit" class="primary-btn" id="submitBtn">
+          Adicionar tarefa
+        </button>
+
+        <button
+          type="button"
+          id="cancelEdit"
+          class="filter-btn"
+          style="display:none; width:100%; margin-top:10px;"
+        >
+          Cancelar edição
+        </button>
+
+      </form>
+    </section>
+
+    <section>
+      <div class="list-header">
+        <h3>Minhas tarefas</h3>
+
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">
+            Todas
+          </button>
+
+          <button class="filter-btn" data-filter="pending">
+            Pendentes
+          </button>
+
+          <button class="filter-btn" data-filter="completed">
+            Concluídas
+          </button>
+        </div>
+      </div>
+
+      <div id="taskList" class="task-list">
+        <div class="empty">
+          Carregando tarefas...
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Lista de Tarefas • HTML, CSS, JavaScript e Supabase
+    </footer>
+
+  </main>
+
+  <script>
+    // ======================================
+    // CONFIGURAÇÃO DO BACKEND
+    // ======================================
+
+    const API_URL =
+      "https://backendlistadetarefas-seven.vercel.app";
+
+    // ======================================
+    // ELEMENTOS DA PÁGINA
+    // ======================================
+
+    const taskForm = document.getElementById("taskForm");
+    const titleInput = document.getElementById("title");
+    const descriptionInput = document.getElementById("description");
+    const taskList = document.getElementById("taskList");
+    const messageBox = document.getElementById("message");
+    const submitBtn = document.getElementById("submitBtn");
+    const formTitle = document.getElementById("formTitle");
+    const cancelEdit = document.getElementById("cancelEdit");
+    const connection = document.getElementById("connection");
+
+    let tasks = [];
+    let currentFilter = "all";
+    let editingId = null;
+    let messageTimer;
+
+    // ======================================
+    // MENSAGENS
+    // ======================================
+
+    function showMessage(message, type = "success") {
+      clearTimeout(messageTimer);
+
+      messageBox.textContent = message;
+      messageBox.className = "message " + type;
+
+      messageTimer = setTimeout(() => {
+        messageBox.className = "message";
+      }, 4000);
+    }
+
+    // ======================================
+    // REQUISIÇÕES AO BACKEND
+    // ======================================
+
+    async function apiRequest(endpoint, options = {}) {
+      const response = await fetch(API_URL + endpoint, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...options.headers
+        }
+      });
+
+      let data;
+
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error("O servidor retornou uma resposta inválida.");
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || data.message || "Erro na comunicação com o servidor."
+        );
+      }
+
+      return data;
+    }
+
+    // ======================================
+    // VERIFICAR BACKEND
+    // ======================================
+
+    async function checkConnection() {
+      try {
+        await apiRequest("/api");
+
+        connection.className = "connection online";
+        connection.innerHTML = "<span></span> Backend conectado";
+      } catch (error) {
+        connection.className = "connection offline";
+        connection.innerHTML = "<span></span> Backend indisponível";
+      }
+    }
+
+    // ======================================
+    // CARREGAR TAREFAS
+    // ======================================
+
+    async function loadTasks() {
+      taskList.innerHTML =
+        '<div class="empty">Carregando tarefas...</div>';
+
+      try {
+        const data = await apiRequest("/api/tasks");
+
+        if (!Array.isArray(data)) {
+          throw new Error("Formato de resposta inesperado.");
+        }
+
+        tasks = data;
+        renderTasks();
+        updateStats();
+
+        connection.className = "connection online";
+        connection.innerHTML = "<span></span> Backend conectado";
+
+      } catch (error) {
+        taskList.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">⚠️</div>
+            <strong>Não foi possível carregar as tarefas.</strong>
+            <p style="margin-top:10px">${escapeHTML(error.message)}</p>
+            <button class="filter-btn" style="margin-top:15px"
+              onclick="loadTasks()">
+              Tentar novamente
+            </button>
+          </div>
+        `;
+
+        connection.className = "connection offline";
+        connection.innerHTML = "<span></span> Erro na conexão";
+
+        updateStats();
+      }
+    }
+
+    // ======================================
+    // ATUALIZAR CONTADORES
+    // ======================================
+
+    function updateStats() {
+      const completed = tasks.filter(
+        task => task.completed === true
+      ).length;
+
+      document.getElementById("totalCount").textContent =
+        tasks.length;
+
+      document.getElementById("completedCount").textContent =
+        completed;
+
+      document.getElementById("pendingCount").textContent =
+        tasks.length - completed;
+    }
+
+    // ======================================
+    // PROTEGER TEXTO EXIBIDO NO HTML
+    // ======================================
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    // ======================================
+    // MOSTRAR TAREFAS NA TELA
+    // ======================================
+
+    function renderTasks() {
+      let filteredTasks = tasks;
+
+      if (currentFilter === "pending") {
+        filteredTasks = tasks.filter(
+          task => task.completed === false
+        );
+      }
+
+      if (currentFilter === "completed") {
+        filteredTasks = tasks.filter(
+          task => task.completed === true
+        );
+      }
+
+      if (filteredTasks.length === 0) {
+        taskList.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">📝</div>
+            Nenhuma tarefa encontrada.
+          </div>
+        `;
+        return;
+      }
+
+      taskList.innerHTML = filteredTasks.map(task => `
+        <article class="task ${task.completed ? "completed" : ""}">
+
+          <input
+            class="task-check"
+            type="checkbox"
+            ${task.completed ? "checked" : ""}
+            aria-label="Marcar tarefa como concluída"
+            onchange="toggleTask(${Number(task.id)})"
+          >
+
+          <div class="task-content">
+            <div class="task-title">
+              ${escapeHTML(task.title)}
+            </div>
+
+            ${task.description ? `
+              <div class="task-description">
+                ${escapeHTML(task.description)}
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="task-actions">
+            <button
+              class="action-btn"
+              onclick="editTask(${Number(task.id)})"
+              title="Editar tarefa"
+            >✏️</button>
+
+            <button
+              class="action-btn delete-btn"
+              onclick="deleteTask(${Number(task.id)})"
+              title="Excluir tarefa"
+            >🗑️</button>
+          </div>
+
+        </article>
+      `).join("");
+    }
+
+    // ======================================
+    // CRIAR OU EDITAR TAREFA
+    // ======================================
+
+    taskForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const title = titleInput.value.trim();
+      const description = descriptionInput.value.trim();
+
+      if (!title) {
+        showMessage("Digite o nome da tarefa.", "error");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Salvando...";
+
+      try {
+        const payload = { title, description };
+
+        if (editingId !== null) {
+          await apiRequest("/api/tasks/" + editingId, {
+            method: "PUT",
+            body: JSON.stringify(payload)
+          });
+
+          showMessage("Tarefa atualizada com sucesso!");
+        } else {
+          await apiRequest("/api/tasks", {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+
+          showMessage("Tarefa criada com sucesso!");
+        }
+
+        resetForm();
+        await loadTasks();
+
+      } catch (error) {
+        showMessage(error.message, "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent =
+          editingId !== null
+            ? "Salvar alterações"
+            : "Adicionar tarefa";
+      }
+    });
+
+    // ======================================
+    // PREPARAR EDIÇÃO
+    // ======================================
+
+    function editTask(id) {
+      const task = tasks.find(
+        item => Number(item.id) === Number(id)
+      );
+
+      if (!task) return;
+
+      editingId = task.id;
+
+      titleInput.value = task.title;
+      descriptionInput.value = task.description || "";
+
+      formTitle.textContent = "✏️ Editar tarefa";
+      submitBtn.textContent = "Salvar alterações";
+      cancelEdit.style.display = "block";
+
+      titleInput.focus();
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+
+    // ======================================
+    // CANCELAR EDIÇÃO
+    // ======================================
+
+    function resetForm() {
+      editingId = null;
+      taskForm.reset();
+
+      formTitle.textContent = "＋ Adicionar nova tarefa";
+      submitBtn.textContent = "Adicionar tarefa";
+      cancelEdit.style.display = "none";
+    }
+
+    cancelEdit.addEventListener("click", resetForm);
+
+    // ======================================
+    // CONCLUIR OU REABRIR TAREFA
+    // ======================================
+
+    async function toggleTask(id) {
+      try {
+        await apiRequest(
+          "/api/tasks/" + id + "/complete",
+          { method: "PATCH" }
+        );
+
+        showMessage("Status da tarefa atualizado!");
+        await loadTasks();
+
+      } catch (error) {
+        showMessage(error.message, "error");
+        await loadTasks();
+      }
+    }
+
+    // ======================================
+    // EXCLUIR TAREFA
+    // ======================================
+
+    async function deleteTask(id) {
+      const confirmed = confirm(
+        "Tem certeza que deseja excluir esta tarefa?"
+      );
+
+      if (!confirmed) return;
+
+      try {
+        await apiRequest("/api/tasks/" + id, {
+          method: "DELETE"
+        });
+
+        showMessage("Tarefa excluída com sucesso!");
+        await loadTasks();
+
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    // ======================================
+    // FILTRAR TAREFAS
+    // ======================================
+
+    document.querySelectorAll(".filter-btn[data-filter]")
+      .forEach(button => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn[data-filter]")
+            .forEach(item => item.classList.remove("active"));
+
+          button.classList.add("active");
+
+          currentFilter = button.dataset.filter;
+
+          renderTasks();
+        });
+      });
+
+    // ======================================
+    // INICIAR A APLICAÇÃO
+    // ======================================
+
+    async function init() {
+      await checkConnection();
+      await loadTasks();
+    }
+
+    init();
+
+  </script>
+
+</body>
+</html>
